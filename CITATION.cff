@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this, please cite it as below."
+type: software
+title: "one-look-then-doubt: how much reality does an agent's memory need?"
+abstract: "An agent with a long-term memory reads old notes, draws a conclusion, and writes it down as a new note. So a false note can vote for itself. The rule: look at reality once when a topic is new, and then whenever the notes that were read disagree. No rule gets by with fewer looks without wrong conclusions if a single false note can mislead the reader. The tool reads a memory log and says for every topic what its answer rests on: looks at reality, or only other notes."
+authors:
+  - family-names: Uribe
+    given-names: Edgar
+repository-code: "https://github.com/edgaruribe369/one-look-then-doubt"
+url: "https://github.com/edgaruribe369/one-look-then-doubt"
+license: Apache-2.0
+date-released: 2026-12-23
+keywords:
+  - "large language models"
+  - "agent memory"
+  - "false memories"
+  - "urn models"
+  - "majority vote"
