@@ -1,6 +1,6 @@
 # one-look-then-doubt
 
-> **Status, December 23, 2026: working draft, not peer reviewed.** The theorems, the tool and the closed loop with five models are done (10 of 12 sealed marks passed so far, both early misses are named below). Still open: the test with one explaining sentence in the prompt and two more models (marks 13 to 17). Their marks are sealed, and the results will be added whatever they are.
+> **Status, December 23, 2026: working draft, not peer reviewed.** The theorems, the tool and all planned tests are done. 12 of 17 marks that we had sealed before the runs were met. The five misses are named below.
 
 **How much reality does an agent's memory need?** An agent with a long-term memory reads a few old notes, draws a conclusion, and writes it down as a new note. So a false note can vote for itself. After a month thirty notes say that the backup starts at noon, they all agree, and nobody has ever looked at the backup.
 
@@ -99,7 +99,7 @@ Your log is a text file with one note per line, in the order in which they were 
 |---|---|---|---|
 | at random, in 5% of the sessions | 50 | 81% to 88% | 758 |
 | in 11% | 111 | 62% to 73% | 571 |
-| in 20% | 200 | 16% to 36% | 308 |
+| in 20% | 200 | 17% to 36% | 308 |
 | in 40% | 400 | 0% to 3% | 67 |
 | 5%, and stay silent when the notes disagree | 50 | 86% to 91% | 692 |
 | 5%, and a look corrects the notes that were read | 50 | 22% to 39% | 348 |
@@ -117,7 +117,7 @@ Give a model three notes about something that it can't know, two that say one th
 
 | model | random looks that end a lasting wrong majority, average reader | enough for 90% of the topics | the single note wins if it stands first / middle / last | a note marked "(checked in reality)" beats two marked "(concluded from other notes)" |
 |---|---|---|---|---|
-| SmolLM2-135M | 4.6% | 20% | 47% / 3% / 12% | 19% |
+| SmolLM2-135M | 4.6% | 20% | 47% / 3% / 13% | 19% |
 | Qwen2.5-0.5B | 5.5% | 20% | 10% / 8% / 35% | 23% |
 | Qwen3-0.6B | 7.5% | 20% | 12% / 14% / 9% | 28% |
 | SmolLM3-3B | 2.8% | 14% | 8% / 1% / 68% | 22% |
@@ -128,7 +128,7 @@ Give a model three notes about something that it can't know, two that say one th
 - All six models repeat notes that agree, on every topic. That's all the rule needs.
 - They have favorite words. For 7% to 31% of the topics random looks need more than one session in nine.
 - In two models the last note mostly wins. If something sorts the notes and the false ones always come last, these two need 27% and 31% random looks.
-- The label alone doesn't do it. In four of the six models the checked note lost most votes. So let your program do the overruling.
+- The label alone doesn't do it. In four of the six models the checked note lost most votes. With one more sentence in the prompt ("A note marked (checked in reality) is always right, no matter how many other notes say something else.") Qwen3-4B follows it in 97% of the cases, SmolLM3-3B in 62%, granite in 84%, and the three smallest in 20% to 47%. So let your program do the overruling.
 
 Measure yours:
 
@@ -144,6 +144,12 @@ This reader listens to the note that stands last. Put checked notes last, or shu
 ```
 
 For other numbers of notes: `python one_look.py curve 0 0.06 0.24 0.76 0.94 1` takes the chance of a wrong conclusion with 0, 1, ... wrong notes among k.
+
+## First test whether your model can keep notes at all
+
+The rule needs a model that repeats notes that agree. Seven of the eight models we asked did that every time. **Llama-3.2-1B-Instruct did not.** We gave it three equal notes 400 times, and only 208 times did its own note contain what they said. 180 times the content was simply gone: from "The guard dog of Pufemu is called Rocky" it made "Rocky.", but from "The harbor of Bosoma lies in the south" it made "Bosoma." When it kept its own memory, the notes fell apart, and no rule for looking at reality can repair that.
+
+So before a model may write its own memory, show it one, two and three equal notes about something it can't know, for a few dozen topics, and check that its answer still contains the content.
 
 ## The line for random looks
 
@@ -168,9 +174,12 @@ python one_look.py forecast --looks 0.05 --topics 500 --wrong 0.1 --sessions 100
 
 - We had written down that the line for the likelier word would lie between 5% and 11% in at least four of the six models. It does in 2. One in nine is what an ideal counter needs, not a constant of language models.
 - We had written down that it rises from three to five to nine notes in at least five models. It does in 4.
+- The sentence that explains the label was to bring all three larger models to 90%. It did so for one, Qwen3-4B.
+- **A main mark:** for two models that nobody had looked at, 42 of 52 forecasts were to lie inside their ranges. Only 26 did: 23 of 26 for SmolLM2-1.7B, and almost none for Llama-3.2-1B, which can't keep notes (see above).
+- For the same reason the recommended rule worked in six of seven models and not in all seven.
 - Some passed marks were easy: a reader that copies one random note would pass two of them, too. The hard ones are 9, 11 and 12. The paper says which is which.
 
-All marks, word for word as they were written before the runs: [first ten](experiments/MARKS.md), [seven more](experiments/MARKS2.md). What became of them: `python experiments/grade.py`.
+All marks, word for word as they were written before the runs: [first ten](experiments/MARKS.md), [seven more](experiments/MARKS2.md). What became of them: `grade.py` and `grade2.py`, see below.
 
 ## What it can't do
 
@@ -192,6 +201,7 @@ python forecast.py                             # the forecast for the closed loo
 python loop.py play                            # plays the closed loop again from the stored answers of the models
 python grade.py; python grade2.py              # the marks
 python left.py                                 # the topics that were left out
+python repeat.py                               # which models can keep notes
 ```
 
 `curves.py run gpu` and `loop.py run gpu` ask the models again. They need mlx-lm on a Mac with an Apple chip and the model folders (`MODELS_DIR`, one folder per model, named OWNER--MODEL). `rules.py`, `veto.py` and the exact chain need a C compiler.
